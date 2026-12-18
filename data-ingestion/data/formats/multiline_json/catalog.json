@@ -1,0 +1,21 @@
+[
+  {
+    "sku": "A1",
+    "tags": [
+      "home",
+      "sale"
+    ],
+    "supplier": {
+      "id": 10
+    }
+  },
+  {
+    "sku": "B2",
+    "tags": [
+      "leisure"
+    ],
+    "supplier": {
+      "id": 11
+    }
+  }
+]

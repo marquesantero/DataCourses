@@ -1,0 +1,79 @@
+# SQL ingestion course. Use an exclusive namespace on each target.
+resources:
+  jobs:
+    prepare_ingestion:
+      name: SQL Course | Set up schema and volume
+      parameters:
+      - &id001
+        name: catalog
+        default: ${var.catalog}
+      - &id002
+        name: schema
+        default: ${var.schema}
+      tasks:
+      - task_key: prepare
+        notebook_task:
+          notebook_path: ../labs/00_prepare_environment.ipynb
+    ingestion_orders:
+      name: SQL Course | Ingest orders
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+      - *id001
+      - *id002
+      - name: batch_id
+        default: l001
+      tasks:
+      - task_key: context
+        notebook_task:
+          notebook_path: ../labs/05_job_context.ipynb
+        timeout_seconds: 300
+      - task_key: bronze
+        notebook_task:
+          notebook_path: ../labs/10_bronze_orders.ipynb
+          base_parameters:
+            source_path: '{{tasks.context.values.source_path}}'
+        depends_on:
+        - task_key: context
+        timeout_seconds: 900
+        max_retries: 1
+        min_retry_interval_millis: 15000
+      - task_key: silver
+        notebook_task:
+          notebook_path: ../labs/20_silver_orders.ipynb
+        depends_on:
+        - task_key: bronze
+        timeout_seconds: 900
+      - task_key: gold
+        notebook_task:
+          notebook_path: ../labs/30_gold_revenue.ipynb
+        depends_on:
+        - task_key: silver
+        timeout_seconds: 600
+      - task_key: audit
+        notebook_task:
+          notebook_path: ../labs/40_audit.ipynb
+          base_parameters:
+            run_id: job-{{job.run_id}}
+            state_bronze: '{{tasks.bronze.result_state}}'
+            state_silver: '{{tasks.silver.result_state}}'
+            state_gold: '{{tasks.gold.result_state}}'
+        depends_on:
+        - task_key: bronze
+        - task_key: silver
+        - task_key: gold
+        run_if: ALL_DONE
+        timeout_seconds: 600
+    master_ingestion:
+      name: Course SQL | Master Run Job
+      parameters:
+      - name: batch_id
+        default: l001
+      max_concurrent_runs: 1
+      tasks:
+      - task_key: run_stream
+        run_job_task:
+          job_id: ${resources.jobs.ingestion_orders.id}
+          job_parameters:
+            batch_id: '{{job.parameters.batch_id}}'

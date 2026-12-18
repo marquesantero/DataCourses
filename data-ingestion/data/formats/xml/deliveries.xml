@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<deliveries>
+  <delivery code="E001"><order_key>1001</order_key><delivery_days>2</delivery_days></delivery>
+  <delivery code="E002"><order_key>1003</order_key><delivery_days>4</delivery_days></delivery>
+</deliveries>

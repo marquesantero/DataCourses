@@ -1,0 +1,17 @@
+# SQL ingestion course. Use an exclusive namespace on each target.
+resources:
+  pipelines:
+    pipeline_orders:
+      name: SQL Course | Auto Loader and AUTO CDC
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: false
+      development: false
+      edition: ADVANCED
+      libraries:
+      - file:
+          path: ../pipelines/orders.sql
+      configuration:
+        course.orders_path: /Volumes/${var.catalog}/${var.schema}/landing/pipeline/orders/
+        spark.sql.session.timeZone: UTC

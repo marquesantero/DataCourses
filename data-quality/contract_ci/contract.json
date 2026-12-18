@@ -1,0 +1,8 @@
+{
+  "rule": "DELAY",
+  "version": 1,
+  "unit": "seconds_elapsed",
+  "threshold": 900,
+  "action": "NOTIFY",
+  "owner": "Operations"
+}

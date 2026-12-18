@@ -1,0 +1,41 @@
+# SQL ingestion course. Use an exclusive namespace on each target.
+bundle:
+  name: course_ingestion_sql
+include:
+- resources/*.yml
+variables:
+  catalog:
+    description: Existing catalog in Unity Catalog
+    default: workspace
+  schema:
+    description: Dedicated course schema
+    default: course_ingestion_dev
+  schema_pyspark:
+    description: Dedicated schema for the PySpark track
+    default: course_ingestion_py_dev
+sync:
+  exclude:
+  - data/**
+  - docs/**
+  - exercises/**
+  - tools/**
+  - orchestration_notebooks/**
+  - Data_Ingestion_with_Databricks.ipynb
+  - START_HERE.md
+targets:
+  dev:
+    default: true
+    mode: development
+    presets:
+      trigger_pause_status: PAUSED
+      jobs_max_concurrent_runs: 1
+      pipelines_development: false
+  staging:
+    presets:
+      name_prefix: '[staging] '
+      trigger_pause_status: PAUSED
+      jobs_max_concurrent_runs: 1
+      pipelines_development: false
+    variables:
+      schema: course_ingestion_staging
+      schema_pyspark: course_ingestion_py_staging

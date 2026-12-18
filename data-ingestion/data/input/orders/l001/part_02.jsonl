@@ -1,0 +1,2 @@
+{"event_id":"9001-1","order_id":9001,"seq_no":1,"operation":"I","created_at":"2026-01-02T10:20:00Z","status":"PAID","channel":"APP","amount":"-6.00"}
+{"event_id":"None-1","order_id":null,"seq_no":1,"operation":"I","created_at":"2026-01-02T10:20:00Z","status":"PAID","channel":"APP","amount":"11.00"}
