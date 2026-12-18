@@ -1,0 +1,117 @@
+[
+  {
+    "file": "input/orders/l001/part_01.jsonl",
+    "bytes": 922,
+    "sha256": "59aa3a6c9e486d0123d6a1cda1ad0df6f6f7c982ab177e2b2faea9f8fa0adb0f"
+  },
+  {
+    "file": "input/orders/l001/part_02.jsonl",
+    "bytes": 300,
+    "sha256": "7f8e6b915029c10935a9fb76b5f56aa8a628e2f1b0c21a71d869986dfdb5d048"
+  },
+  {
+    "file": "input/orders/l002/part_01.jsonl",
+    "bytes": 770,
+    "sha256": "19d7a8d4775547abd001014c71271941fcbff1e6ba65eb761d5da95c47a660a9"
+  },
+  {
+    "file": "input/orders/l002/part_02.jsonl",
+    "bytes": 454,
+    "sha256": "b065ba0a4b92ddf5e5df482be53956f9e8ec56dce7b5fc63c7aa7dd2d75f3279"
+  },
+  {
+    "file": "input/orders/l003/part_01.jsonl",
+    "bytes": 1060,
+    "sha256": "eb999c186b91de8890f16206a085199eba6dea720c9827e9314b7742352bd9e1"
+  },
+  {
+    "file": "formats/avro/status.avro",
+    "bytes": 216,
+    "sha256": "5a45cfece53af22c8f9759ce4a32fde6d9f79626e5c148abde4f0c17b07f3d30"
+  },
+  {
+    "file": "formats/csv/inventory_01.csv",
+    "bytes": 43,
+    "sha256": "c86a7e6731ae005c18ef2da67831447d2300877a905da64dc78bbe5743c3b0d4"
+  },
+  {
+    "file": "formats/csv/inventory_02.csv",
+    "bytes": 42,
+    "sha256": "43ed9be6df336345d1bedc18e40463955cba461edc5031f27eaa435c3f2737e6"
+  },
+  {
+    "file": "formats/csv_br/prices.csv",
+    "bytes": 43,
+    "sha256": "698e9357847d96ffca2b230534d3ba520b1090b79bbe34e1145667b8357e0bd7"
+  },
+  {
+    "file": "formats/drift/01_normal.csv",
+    "bytes": 32,
+    "sha256": "9b9489188c5d4461bbff48859ef7b8b276d858849c21c8fc0a9b983028da8cd6"
+  },
+  {
+    "file": "formats/drift/02_new_column.csv",
+    "bytes": 45,
+    "sha256": "35811248a5e9d7e339f5b61210958f08777a1e2bba30f04b9de62c6f090db2be"
+  },
+  {
+    "file": "formats/gzip/prices.csv.gz",
+    "bytes": 63,
+    "sha256": "244cf153ce6f45b7ae596afca3e411ca651b966d6d94a20c1bfe3cb74ee2e386"
+  },
+  {
+    "file": "formats/multiline_json/catalog.json",
+    "bytes": 218,
+    "sha256": "b9baa24901055055b26f339d6212802c8883d82029ffff61eb29a3a479302b6e"
+  },
+  {
+    "file": "formats/orc/products.orc",
+    "bytes": 617,
+    "sha256": "205cdfcee31d53ac0088c496c579cf1d1d8e0e14ad1f42e77ea9eebb16acb311"
+  },
+  {
+    "file": "formats/parquet/products.parquet",
+    "bytes": 1264,
+    "sha256": "9a55247c8825b6abe9af1fe2e9face83ee18e754ce133dd6405c8c54669edcf6"
+  },
+  {
+    "file": "formats/text_value/carrier.log",
+    "bytes": 82,
+    "sha256": "a3544da7ece2f0e984203ef60abcadb0165f441cf032c5f7443df38ce1134f32"
+  },
+  {
+    "file": "formats/tsv/channels.tsv",
+    "bytes": 50,
+    "sha256": "3d2de452eb3090fe7590aa62975aad6c78bd35135164593f243808f3935164d2"
+  },
+  {
+    "file": "formats/xml/deliveries.xml",
+    "bytes": 256,
+    "sha256": "cb11ba344a39f51f17652f09844d189c0ce47f7363f2e06670f95a295e627f09"
+  },
+  {
+    "file": "incidents/modification_l002/addition_forbidden.jsonl",
+    "bytes": 149,
+    "sha256": "6cd34208f029f38482de5f1a8e5a8600a88dc5a3102a3fbe3223ee1c70ae1ee6"
+  },
+  {
+    "file": "pipeline/orders/01_baseline.json",
+    "bytes": 758,
+    "sha256": "182289be733b75168a58181182d842da7aecdcd6b79102bcc5c360c3748b86fa"
+  },
+  {
+    "file": "pipeline/orders/02_changes.json",
+    "bytes": 619,
+    "sha256": "5f41ba0b9e6217ee3a4b1568b155761948674008ddd21a7935f5d742f76c40a5"
+  },
+  {
+    "file": "pipeline/orders/03_delays.json",
+    "bytes": 755,
+    "sha256": "09877982bbf4f76dc88c52b2a156ea6cd64e775de17ac88a41a54a8cf8a959ff"
+  },
+  {
+    "file": "pipeline/orders/04_expectations.json",
+    "bytes": 150,
+    "sha256": "bf299b4865090d9b4657b290c306948942da1628fa63ae1818f0a73a6c7b77d9"
+  }
+]

@@ -1,0 +1,5 @@
+{"event_id":"1002-3","order_id":1002,"seq_no":3,"operation":"U","created_at":"2026-01-01T10:20:00Z","status":"REFUNDED","channel":"WEB","amount":"80.00"}
+{"event_id":"1007-1","order_id":1007,"seq_no":1,"operation":"I","created_at":"2026-01-04T10:20:00Z","status":"PAID","channel":"WEB","amount":"30.00"}
+{"event_id":"1008-1","order_id":1008,"seq_no":1,"operation":"D","created_at":"2026-01-04T10:20:00Z","status":"PAID","channel":"APP","amount":"10.00"}
+{"event_id":"1001-1","order_id":1001,"seq_no":1,"operation":"I","created_at":"2026-01-01T10:20:00Z","status":"PAID","channel":"APP","amount":"100.00"}
+{"event_id":"1003-1","order_id":1003,"seq_no":1,"operation":"I","created_at":"2026-01-02T10:20:00Z","status":"PAID","channel":"WEB","amount":"40.00"}

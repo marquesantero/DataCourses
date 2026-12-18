@@ -1,0 +1,17 @@
+bundle:
+  name: course_quality_contract_lighthouse
+
+targets:
+  dev:
+    default: true
+    mode: development
+
+resources:
+  jobs:
+    check_delay:
+      name: lighthouse_check_delay
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: validate_cases
+          notebook_task:
+            notebook_path: ./validate_delay.py

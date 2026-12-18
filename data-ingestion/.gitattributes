@@ -1,0 +1,2 @@
+# Preserve the byte-level hashes of the sample data on checkout.
+data/** -text

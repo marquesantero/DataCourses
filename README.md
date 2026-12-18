@@ -6,7 +6,12 @@ Hands-on courses for people who build, analyze, and maintain data products. Each
 
 ## Course catalog
 
-The English editions are being prepared. The [Portuguese catalog](https://github.com/marquesantero/Cursos#cursos-dispon%C3%ADveis) is available now.
+### Data engineering and analytics
+
+- **[Advanced Databricks SQL in Practice](databricks-sql/)** · Investigate join fanout, query nested data, apply CDC, recover Delta tables, and read query plans. For experienced SQL users.
+- **[Data Ingestion with Databricks SQL and PySpark](data-ingestion/)** · Build a replayable order pipeline in the workspace and deploy it with Declarative Automation Bundles. Compare SQL and DataFrame implementations.
+- **[Data Modeling and Metrics with Databricks](data-modeling/)** · Explain why Sales and Finance report different numbers for the same month. Build a dimensional model and trace each published metric to its source.
+- **[Data Quality in Practice](data-quality/)** · Catch errors that cancel out in a total. Backtest thresholds, measure the Data Quality Tax, and decide when to publish or block a delivery.
 
 ## How to use the courses
 

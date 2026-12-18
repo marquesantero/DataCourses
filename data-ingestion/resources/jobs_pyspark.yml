@@ -1,0 +1,81 @@
+resources:
+  jobs:
+    prepare_ingestion_pyspark:
+      name: PySpark Course | Set up schema and volume
+      parameters:
+      - name: catalog
+        default: ${var.catalog}
+      - name: schema
+        default: ${var.schema_pyspark}
+      tasks:
+      - task_key: prepare
+        notebook_task:
+          notebook_path: ../labs/00_prepare_environment.ipynb
+    ingestion_orders_pyspark:
+      name: PySpark Course | Hybrid order ingestion
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+      - name: catalog
+        default: ${var.catalog}
+      - name: schema
+        default: ${var.schema_pyspark}
+      - name: batch_id
+        default: l001
+      - name: phase
+        default: auto
+      - name: engine_merge
+        default: sql
+      - name: schema_sql
+        default: ""
+      tasks:
+      - task_key: bronze
+        notebook_task:
+          notebook_path: ../labs/pyspark/10_bronze_batch_pyspark.ipynb
+        timeout_seconds: 900
+      - task_key: silver
+        notebook_task:
+          notebook_path: ../labs/pyspark/20_silver_cdc_pyspark.ipynb
+        depends_on:
+        - task_key: bronze
+        timeout_seconds: 1200
+      - task_key: gold
+        notebook_task:
+          notebook_path: ../labs/30_gold_revenue.ipynb
+        depends_on:
+        - task_key: silver
+        timeout_seconds: 900
+      - task_key: acceptance
+        notebook_task:
+          notebook_path: ../labs/pyspark/50_acceptance_pyspark.ipynb
+        depends_on:
+        - task_key: gold
+        timeout_seconds: 900
+    master_ingestion_pyspark:
+      name: Course PySpark | Master Run Job
+      max_concurrent_runs: 1
+      parameters:
+      - name: batch_id
+        default: l001
+      tasks:
+      - task_key: run_stream
+        run_job_task:
+          job_id: ${resources.jobs.ingestion_orders_pyspark.id}
+          job_parameters:
+            batch_id: "{{job.parameters.batch_id}}"
+    autoloader_pyspark:
+      name: Course PySpark | Auto Loader incremental
+      max_concurrent_runs: 1
+      parameters:
+      - name: catalog
+        default: ${var.catalog}
+      - name: schema
+        default: ${var.schema_pyspark}
+      - name: experiment
+        default: demo
+      tasks:
+      - task_key: autoloader
+        notebook_task:
+          notebook_path: ../labs/pyspark/15_autoloader_pyspark.ipynb
+        timeout_seconds: 1200
