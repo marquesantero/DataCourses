@@ -1,0 +1,35 @@
+name: Report a course error
+description: Report an unexpected result, unclear step, or execution error.
+title: '[Course error] '
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: Use synthetic examples. Redact account details, internal paths, IDs, and credentials. Report security
+      issues through the private form linked on the issue selection page.
+- type: input
+  id: location
+  attributes:
+    label: Course, file, and section
+    description: For example, Databricks SQL, cell 9.04
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: What happened?
+    description: Include steps and a redacted error message or result.
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: What did you expect?
+  validations:
+    required: true
+- type: input
+  id: environment
+  attributes:
+    label: Environment
+    description: Include edition, compute, runtime, or CLI version if relevant.

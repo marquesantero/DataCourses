@@ -1,0 +1,26 @@
+name: Suggest an improvement
+description: Help improve a course.
+title: '[Suggestion] '
+labels:
+- enhancement
+body:
+- type: input
+  id: location
+  attributes:
+    label: Course, module, or topic
+    description: For example, deploying an ingestion bundle
+  validations:
+    required: true
+- type: textarea
+  id: need
+  attributes:
+    label: What question or task would this help learners with?
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: What would you change?
+    description: Include an example or official reference if you have one.
+  validations:
+    required: true

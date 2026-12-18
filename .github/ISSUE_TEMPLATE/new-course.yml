@@ -1,0 +1,32 @@
+name: Propose a course
+description: Suggest a topic or share material for the collection.
+title: '[New course] '
+labels:
+- enhancement
+body:
+- type: input
+  id: title
+  attributes:
+    label: Course title or topic
+    description: For example, Analyzing Data with SQL
+  validations:
+    required: true
+- type: textarea
+  id: audience
+  attributes:
+    label: Who is it for and what will they be able to do?
+    description: Include prerequisites, level, and a sample final task.
+  validations:
+    required: true
+- type: textarea
+  id: outline
+  attributes:
+    label: How would the lessons and labs work?
+    description: Outline the modules, environment, and any public material.
+  validations:
+    required: true
+- type: textarea
+  id: sources
+  attributes:
+    label: Credits and permissions
+    description: Identify third-party materials and permission to share them.
