@@ -4,19 +4,19 @@ To run Bronze and Silver with DataFrames, follow the companion guide to [ingesti
 
 ## 1. Import and prepare
 
-1. Create a working directory in workspace. Import `00_prepare_environment`, `05_job_context`, `10_bronze_orders`, `20_silver_orders`, `30_gold_revenue`, `40_audit` and `50_acceptance_and_operations`. Set Python as the default language of `05_job_context` and SQL for the other notebooks in this list.
-2. Connect serverless notebook compute. The guide assumes support for `VARIANT`, SQL scripting and markers in DDL, according to Databricks SQL or recent Runtime equivalent to DBR 18.0+. The cases of pure SQL Warehouse work when the default language and each cell are SQL. The task values step uses notebook compute with Python.
-3. From the Edit menu of notebook or by parameter control, create text widgets `catalog=workspace`, `schema=course_ingestion_ui`. Use the authorized catalog in your workspace.
-4. Run `00_prepare_environment` in order. Confirm volume `workspace.course_ingestion_ui.landing`. If you have received a schema created by the administrator, skip cell creation of schema and run the following cell, which selects it. Confirm permissions to create tables and to send and read data in the volume.
-5. In Catalog Explorer, open volume `landing`. Create `input/orders/l001`, `input/orders/l002` and `input/orders/l003`. Send the files that belong to each directory. Confirm names and sizes with `data/manifest.json`. Upload of notebooks goes to Workspace. Upload of source files goes to Volume.
+1. Create a working directory in Workspace. Import `00_prepare_environment`, `05_job_context`, `10_bronze_orders`, `20_silver_orders`, `30_gold_revenue`, `40_audit` and `50_acceptance_and_operations`. Set Python as the default language of `05_job_context` and SQL for the other notebooks in this list.
+2. Connect to serverless notebook compute. This guide assumes support for `VARIANT`, SQL scripting, and DDL parameter markers in Databricks SQL or recent runtime versions equivalent to DBR 18.0+. Pure SQL examples can run on a SQL warehouse if the default language and every cell use SQL. The task values step requires notebook compute with Python.
+3. From the notebook's Edit menu or parameter control, create text widgets `catalog=workspace`, `schema=course_ingestion_ui`. Use the authorized catalog in your workspace.
+4. Run `00_prepare_environment` in order. Confirm volume `workspace.course_ingestion_ui.landing`. If the administrator has created a schema for you, skip the schema creation cell and run the next cell to select it. Confirm that you can create tables and upload and read data in the volume.
+5. In Catalog Explorer, open volume `landing`. Create `input/orders/l001`, `input/orders/l002` and `input/orders/l003`. Upload the files belonging to each directory. Confirm their names and sizes against `data/manifest.json`. Upload notebooks to Workspace and data files to the volume.
 
-[Import of notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Files in volumes](https://docs.databricks.com/aws/en/volumes/volume-files) · [Widgets](https://docs.databricks.com/aws/en/notebooks/widgets) · [Markers and DDL](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-parameter-marker).
+[Import notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Files in volumes](https://docs.databricks.com/aws/en/volumes/volume-files) · [Widgets](https://docs.databricks.com/aws/en/notebooks/widgets) · [Markers and DDL](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-parameter-marker).
 
 ## 2. Run directly to debug a step
 
-Create or adjust the `catalog` and `schema` text widgets in each SQL notebook by controlling parameters. Add the specific widgets from the table below. The sessions are independent. Run `10`, `20`, `30` and `40`, then `50`, first with `l001`. For each subsequent batch, update `batch_id`, the `source_path` folder, the `run_id` identifier of the new attempt and the `phase` of the acceptance check.
+Create or adjust the `catalog` and `schema` text widgets through each SQL notebook's parameter controls. Add the specific widgets in the table below. Sessions are independent. Run `10`, `20`, `30`, and `40`, then `50`, starting with `l001`. For each subsequent batch, update `batch_id`, the `source_path` folder, the new attempt's `run_id`, and the acceptance check's `phase`.
 
-| Notebook | Specific entries after catalog and schema |
+| Notebook | Additional parameters |
 |---|---|
 | 10 Bronze | `batch_id=l001` and `source_path=/Volumes/workspace/course_ingestion_ui/landing/input/orders/l001/` |
 | 20 Silver | `batch_id=l001` |
@@ -24,11 +24,11 @@ Create or adjust the `catalog` and `schema` text widgets in each SQL notebook by
 | 40 Audit | `batch_id=l001`, `run_id=manual-001`, `state_bronze=SUCCESS`, `state_silver=SUCCESS`, `state_gold=SUCCESS` |
 | 50 Accept | `phase=l001` |
 
-If you change the value of a widget, reexecute notebook from the start. Temporary views used by cells may be linked to previous values. In SQL notebooks, `:batch_id` represents a value and `IDENTIFIER(:table_name)` represents the name of an object. Prefer these mechanisms to build filters with text concatenation.
+If you change a widget value, rerun the notebook from the beginning. Temporary views created by cells may still reflect previous values. In SQL notebooks, `:batch_id` represents a value and `IDENTIFIER(:table_name)` represents the name of an object. Prefer these mechanisms over constructing filters with string concatenation.
 
 ## 3. Configure the DAG in Lakeflow Jobs
 
-Create a job called Order Ingestion UI with maximum concurrency 1 and queueing enabled. Set three job parameters: `catalog=workspace`, `schema=course_ingestion_ui` and `batch_id=l001`. Add the tasks below, all of the Notebook type. Choose serverless to play the script.
+Create a job called Order Ingestion UI with maximum concurrent runs set to 1 and queueing enabled. Set three job parameters: `catalog=workspace`, `schema=course_ingestion_ui` and `batch_id=l001`. Add the following Notebook tasks. Choose serverless compute to run the workflow.
 
 | Task | Notebook | Depends on | Task Parameters |
 |---|---|---|---|
@@ -47,42 +47,42 @@ state_silver = {{tasks.silver.result_state}}
 state_gold   = {{tasks.gold.result_state}}
 ```
 
-Values of job are propagated to tasks with key–value parameters. In case of collision, the job key takes precedence. That's why `source_path` is only in the Bronze task. The workflow passes durable data through the tables and passes only the input path by task value. In a manual execution, use the path shown by `05_job_context` and fill in the widget of Bronze; the call to `taskValues.set` only publishes the value in Jobs context. Temporary views stay in the notebook session that created them.
+Job parameters propagate to tasks with key–value parameters. If names collide, the job parameter takes precedence. That is why `source_path` appears only in the Bronze task. The workflow exchanges durable data through tables and passes only the input path as a task value. For manual execution, use the path displayed by `05_job_context` and enter it in the Bronze widget; `taskValues.set` publishes the value only in a Jobs context. Temporary views remain in the notebook session that created them.
 
-Run with **Run now with different parameters**, varying `batch_id`. Run the acceptance checks first in l001, then l002 and l003. A task omitted when repairing a run can reuse the previous conclusion. If the parameters change, check the entire string before repairing to avoid combining different batches data. For another batch, start a new run.
+Run with **Run now with different parameters**, varying `batch_id`. Run acceptance checks for l001, then l002 and l003. A repair run can reuse the previous successful result of a task that is not rerun. If parameters change, inspect the entire dependency chain before repairing so you do not combine data from different batches. Start a new run for another batch.
 
-[jobs parameters](https://docs.databricks.com/aws/en/jobs/job-parameters) · [Dynamic values](https://docs.databricks.com/aws/en/jobs/dynamic-value-references) · [Task value pass](https://docs.databricks.com/aws/en/jobs/task-values).
+[Job parameters](https://docs.databricks.com/aws/en/jobs/job-parameters) · [Dynamic values](https://docs.databricks.com/aws/en/jobs/dynamic-value-references) · [Pass task values](https://docs.databricks.com/aws/en/jobs/task-values).
 
 ## 4. Compare Run Job and master notebook
 
-**Job master.** Create another job, set `batch_id`, add a Run Job task by pointing to Order Ingestion UI and forward `batch_id={{job.parameters.batch_id}}`. The daughter task maintains its own DAG and catalog of failures. The interface of a Run Job task allows setting parameters, but the inheritance and names need to be reviewed at each border. Keep the catalog names and schema with the job child defaults in this lab. Avoid cycles and chains of more than three levels of Run Job tasks.
+**Parent job.** Create another job, set `batch_id`, add a Run Job task pointing to Order Ingestion UI, and forward `batch_id={{job.parameters.batch_id}}`. The child job maintains its own DAG and failure history. The Run Job task interface allows parameter configuration, but inheritance and names must be reviewed at each boundary. In this lab, keep the child job's default catalog and schema. Avoid cycles and chains of more than three levels of Run Job tasks.
 
-**Notebook master.** Import `Notebook_Master.ipynb` and `Notebook_Child.ipynb` into the same folder. Execute the master after ingestion. It demonstrates three strings passing by `dbutils.notebook.run` and JSON return of `dbutils.notebook.exit`. If the practice was in schema PySpark, inform the same schema in master. The child consults the decisions already persisted. If the import changes the child's name, adjust the path widget. Use a non-existent batch value to observe the master check after the child's response.
+**Master notebook.** Import `Notebook_Master.ipynb` and `Notebook_Child.ipynb` into the same folder. Run the master after ingestion. It demonstrates passing three strings with `dbutils.notebook.run` and returning JSON from `dbutils.notebook.exit`. If you ran the PySpark lab, enter the same schema in the master. The child reads the persisted decisions. If the import changes the child's name, adjust the path widget. Use a nonexistent batch value to observe the master's validation of the child's response.
 
-`%run` executes inline referenced notebook. Use a dedicated cell. This mechanism is useful for demonstrations and prototypes that share the context. The documentation restricts the passage of widget arguments by `%run` to notebooks connected to cluster. For production efforts, use explicit dependencies and avoid hiding DAG in inline inclusions.
+`%run` executes the referenced notebook inline. Use a dedicated cell. This mechanism is useful for demonstrations and prototypes sharing context. The documentation restricts passing widget arguments through `%run` to notebooks connected to a cluster. For production workflows, use explicit dependencies and avoid hiding the DAG in inline inclusions.
 
-[Tasks Run Job](https://docs.databricks.com/aws/en/jobs/tasks/run-job) · [notebooks Orchestration](https://docs.databricks.com/aws/en/notebooks/notebook-workflows).
+[Run Job tasks](https://docs.databricks.com/aws/en/jobs/tasks/run-job) · [Notebook orchestration](https://docs.databricks.com/aws/en/notebooks/notebook-workflows).
 
 ## 5. Practice with file formats and COPY INTO
 
-Send the `data/formats/` tree to `landing/formats/` in the volume of the selected schema. Use Catalog Explorer or, if you have already authenticated CLI according to [bundle script](02_bundle.md), run this command in the course folder:
+Upload the `data/formats/` tree to `landing/formats/` in the volume of the selected schema. Use Catalog Explorer or, if you already authenticated the CLI according to the [bundle guide](02_bundle.md), run this command from the course directory:
 
 ```bash
 python3 tools/upload_data.py --profile course --catalog workspace --schema course_ingestion_ui --group_id formats
 ```
 
-In [06_read_formats](../labs/06_read_formats.ipynb), point the widget `root_path` to `/Volumes/workspace/course_ingestion_ui/landing/formats/` or to the path corresponding to your schema. In [07_copy_into](../labs/07_copy_into.ipynb), use the same widgets `catalog` and `schema` of preparation. The notebook derives the path from the `landing/formats/csv/` subfolder. Run the validation, first load and repetition of the same set of files.
+In [06_read_formats](../labs/06_read_formats.ipynb), point the widget `root_path` to `/Volumes/workspace/course_ingestion_ui/landing/formats/` or to the path corresponding to your schema. In [07_copy_into](../labs/07_copy_into.ipynb), use the same `catalog` and `schema` widgets as during preparation. The notebook derives the path from the `landing/formats/csv/` subfolder. Run validation, the first load, then replay the same set of files.
 
 ## 6. Reprocess a window after Gold
 
-Open [90_backfill_and_governance](../labs/90_backfill_and_governance.ipynb) after publishing Gold. Use the schema widgets that contain your Silver and your Gold. The lab recomposes the window in an isolated copy and compares the two sides with `EXCEPT ALL`.
+Open [90_backfill_and_governance](../labs/90_backfill_and_governance.ipynb) after publishing Gold. Set the schema widgets to the namespace containing your Silver and Gold tables. The lab rebuilds the window in an isolated copy and compares both sides with `EXCEPT ALL`.
 
 ## 7. Try the optional declarative pipeline
 
-pipeline uses Unity Catalog and serverless in edition `ADVANCED` of Lakeflow, with AUTO CDC and expectations. The Free Edition documentation provides for a quota of an active pipeline per type. Check the region, quota and permissions of your account before performing this optional practice. [Requirements for pipelines serverless](https://docs.databricks.com/aws/en/ldp/serverless) · [Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
+The pipeline uses Unity Catalog and serverless compute in the `ADVANCED` Lakeflow edition, with AUTO CDC and expectations. Free Edition documentation specifies a quota of one active pipeline per type. Check the region, quota, and account permissions before attempting this optional lab. [Requirements for serverless pipelines](https://docs.databricks.com/aws/en/ldp/serverless) · [Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
 
-Send `data/pipeline/orders/` to `landing/pipeline/orders/`. To observe progress, start with `01_baseline.json`, run and repeat without upload. Then add one file at a time in the numerical order and fire an update on each addition. Please wait for the update to be completed before consulting the status. In the interface, create a pipeline Lakeflow Spark Declarative Pipelines with destination in the same schema of the course or in another schema isolated. Use triggered mode, serverless, edition enabled for AUTO CDC and expectations, and point to `pipelines/orders.sql` file as source. You can import it as SQL source into workspace or create a SQL file from pipeline with this content. In pipeline Configuration set `course.orders_path` as the volume path to the `orders/` and `spark.sql.session.timeZone` folder as `UTC`.
+Upload `data/pipeline/orders/` to `landing/pipeline/orders/`. To observe progress, start with `01_baseline.json`, run an update, and repeat it without uploading new files. Then add one file at a time in numerical order and trigger an update after each addition. Wait for each update to finish before querying the state. In the UI, create a Lakeflow Spark Declarative Pipeline targeting the course schema or another isolated schema. Use triggered mode, serverless compute, and an edition supporting AUTO CDC and expectations. Point to `pipelines/orders.sql` as the source. Import it into Workspace as SQL source or create a SQL file from the pipeline containing that code. In the pipeline configuration, set `course.orders_path` to the volume path of the `orders/` folder and `spark.sql.session.timeZone` to `UTC`.
 
-The pipeline records prefixed objects `pl_`. You will see the Bronze of files, the filtered event table, the SCD1 state, the SCD2 history and the materialized view of revenue. In `04_expectations.json` there is a negative value. Find the event in Bronze and search for expectation `order_contract` violation in pipeline metrics. The track uses separate files from the batch lab, with a consistent sequence image. See the metrics of an update. Compare the total with 195.00 after baseline, 280.00 after `02_changes.json` and 230.00 after `03_delays.json`. After processing `04_expectations.json`, revenue continues at 230.00 because the rule discards the event with negative output value typed. Within pipeline, avoid switching `course.orders_path` into an existing checkpoint. To test another source, create another pipeline or plan a deliberate refresh.
+The pipeline creates objects with the `pl_` prefix: file-based Bronze, the filtered event table, SCD1 current state, SCD2 history, and a revenue materialized view. `04_expectations.json` contains a negative amount. Find the event in Bronze and look for a violation of the `order_contract` expectation in pipeline metrics. This path uses files separate from the batch lab, with consistent record images per sequence. Examine the metrics of each update. Confirm totals of 195.00 after the baseline, 280.00 after `02_changes.json`, and 230.00 after `03_delays.json`. After processing `04_expectations.json`, revenue remains 230.00 because the rule drops the negative-value event from the typed output. Avoid changing `course.orders_path` while reusing an existing checkpoint. To test another source, create another pipeline or plan a deliberate refresh.
 
-[Streaming tables](https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-streaming-table) · [AUTO CDC](https://docs.databricks.com/aws/en/ldp/cdc) · [pipelines Configuration](https://docs.databricks.com/aws/en/ldp/properties).
+[Streaming tables](https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-streaming-table) · [AUTO CDC](https://docs.databricks.com/aws/en/ldp/cdc) · [Pipeline configuration](https://docs.databricks.com/aws/en/ldp/properties).

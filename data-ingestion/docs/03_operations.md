@@ -1,50 +1,50 @@
-# Orders flow recovery and operation
+# Order pipeline operations and recovery
 
 ## Execution contracts
 
-In production, the producer closes the batch with a manifest and publishes immutable paths. In this course, the manifest provided checks the bytes of the samples; the fingerprint of the lab calculates a signature on the row file and hash pairs observed by Bronze. `batch_id` is a file replay drive. `run_id` is an attempt or run. `order_id + seq_no` is the business identity of a version. In the lab, the operator checks if the upload is complete before the first run, and fingerprint prevents changes after that. For production, make the first validation of fingerprint against a signed/versioned manifest and use a writer by schema. Mutual exclusion shall include all jobs written in the same destination. The concurrency configured in job does not coordinate external writers.
+In production, the producer seals a batch with a manifest and publishes immutable paths. In this course, the supplied manifest verifies sample file bytes; the lab fingerprint computes a signature from filename and row-hash pairs observed by Bronze. `batch_id` identifies a unit of file replay. `run_id` identifies an attempt or run. `order_id + seq_no` is the business identity of a version. In the lab, the operator verifies completion of the upload before the first run, and the fingerprint prevents subsequent changes. In production, validate the initial fingerprint against a signed or versioned manifest and allow only one writer per schema. Mutual exclusion must cover all jobs writing to the same destination. Job-level concurrency settings do not coordinate external writers.
 
-Loss of compute during Bronze, Silver or Gold can leave previous steps confirmed. A single table Delta transaction does not cover the entire DAG. The steps resume from persistent keys. In the project, repeat batch reuses fingerprint and recorded decisions, and Gold rebuilds its snapshot after checking that the acceptance check decisions are in ledger and that the current state is equivalent to the last version registered by order.
+Loss of compute during Bronze, Silver, or Gold can leave earlier steps committed. A single-table Delta transaction does not cover the whole DAG. The steps resume from persistent keys. In the project, replaying a batch reuses its fingerprint and recorded decisions. Gold rebuilds its snapshot after verifying that accepted decisions exist in the ledger and that current state matches the latest registered version for each order.
 
-**When does rejection block Gold?** The 17.01 item of notebook simulates a 20% revision threshold. With 2 of 10 rows rejected, the query signals `REVIEW_REQUIRED`. The job in the lab does not apply this alert automatically. It blocks Gold if batch is missing, if Silver is incomplete or if no row has been accepted. It also checks the ledger and current state before publishing.
+**When does rejection block Gold?** Section 17.01 of the notebook simulates a 20% review threshold. With 2 of 10 rows rejected, the query signals `REVIEW_REQUIRED`. The job in the lab does not apply this alert automatically. It blocks Gold if the batch is missing, Silver is incomplete, or no row was accepted. It also checks the ledger and current state before publishing.
 
 ## Incident triage
 
 | Symptoms | Evidence | Action |
 |---|---|---|
-| Absent origin | Path, volume, READ VOLUME and batch name | Confirm manifest and folder. Publish missing files before first attempt. |
-| Signature changed | `batch_control` and digest of origin | Freeze entry and reconcile with the producer. Restore the published version or create new batch for the approved correction. |
-| Bronze finished and Silver failed | Decisions, ledger, current status and result of tasks | Review which writing you stopped at. Repeat Silver with the same batch and run Gold after state reconciliation. |
-| Rejection of schema | JSON and motif in operator quarantine | Fix contract or data in a test environment. Plan new batch. Protect access to payload. |
-| Version Conflict | Key, sequence and hash in ledger | Go to the source system. Never replace an existing image by choosing a draw arbitrarily. |
-| Gold out of sync | `50_acceptance_and_operations`, history, counts | Recalculate snapshot after stabilizing Silver. Reconciliate the slice and also the totals outside of it. |
-| Growing Backlog | Job runs, pipeline progress, pending files | Investigating capacity, arrival of small files, unprocessed events and volume growth. |
+| Missing source | Path, volume, READ VOLUME, and batch name | Confirm the manifest and folder. Publish missing files before the first attempt. |
+| Signature changed | `batch_control` and source digest | Freeze incoming data and reconcile with the producer. Restore the published version or create a new batch for the approved correction. |
+| Bronze finished and Silver failed | Decisions, ledger, current state, and task results | Identify the last completed write. Replay Silver with the same batch and run Gold after reconciling state. |
+| Schema rejection | JSON and reason in the operator's quarantine | Fix the contract or data in a test environment. Plan a new batch. Protect access to the payload. |
+| Version conflict | Key, sequence, and hash in the ledger | Investigate the source system. Never replace an existing record image using an arbitrary tie-breaker. |
+| Gold out of sync | `50_acceptance_and_operations`, history, counts | Recalculate snapshot after stabilizing Silver. Reconcile the affected slice and the totals outside it. |
+| Growing backlog | Job runs, pipeline progress, pending files | Investigate capacity, small-file arrivals, unprocessed events, and volume growth. |
 
 ## Replay, backfill and recovery
 
-- **delivery Replay** uses the same ID with the same content. The lab expects zero new business effects after complete execution.
-- **Data correction** uses new delivery and monotonic version. To correct the meaning of a historical version, deal with the policy with the owner of the origin. The lab rejects a change in the same version.
-- **Gold Backfill** produces a complete clipping for `REPLACE WHERE`. Save Semi-open Date Limits and check covered days. An empty source can delete the slice. The [notebook backfill](../labs/90_backfill_and_governance.ipynb) He operates a copy.
-- **Time travel** consults a retained version. Choose operations per version and timestamp. `DESCRIBE HISTORY ... LIMIT n' shows the latest operations, including other executions. `RESTORE` is a new writing and consumers of CDF can receive corresponding changes. Validate log retention and table files.
-- **Auto Loader** uses state to find out what's been processed. A new checkpoint defines another processing history. A full refresh may require that all necessary files still exist. Run first in an isolated environment.
+- **Delivery replay** uses the same ID and content. The lab expects zero new business effects after complete execution.
+- **Data correction** uses a new delivery and a monotonically increasing version. To correct the meaning of a historical version, agree on the policy with the source owner. The lab rejects a change in the same version.
+- **Gold backfill** produces a complete data slice for `REPLACE WHERE`. Record half-open date bounds and check the covered days. An empty source can delete the slice. The [backfill notebook](../labs/90_backfill_and_governance.ipynb) operates on a copy.
+- **Time travel** reads a retained version. Choose versions or timestamps as appropriate. `DESCRIBE HISTORY ... LIMIT n` shows the latest operations, including other runs. `RESTORE` creates a new write, and CDF consumers may receive the corresponding changes. Verify log and data-file retention.
+- **Auto Loader** uses state to identify which files have already been processed. A new checkpoint defines another processing history. A full refresh may require that all necessary files still exist. Run first in an isolated environment.
 
 ## Example indicators
 
-| Phase | accumulated Bronze | Cumulative rejects | Versions in ledger | Physical status | Active | Revenue paid |
+| Phase | Cumulative Bronze rows | Cumulative rejections | Ledger versions | Physical state rows | Active | Paid revenue |
 |---|---:|---:|---:|---:|---:|---:|
-| l001 | 8 | 3 | 5 | 5 | 5 | 195,00 |
-| l002 | 16 | 6 | 9 | 6 | 5 | 280,00 |
-| l003 | 23 | 7 | 12 | 8 | 6 | 230,00 |
+| l001 | 8 | 3 | 5 | 5 | 5 | 195.00 |
+| l002 | 16 | 6 | 9 | 6 | 5 | 280.00 |
+| l003 | 23 | 7 | 12 | 8 | 6 | 230.00 |
 
-The Bronze stores 8 rows of 9 read in the first batch. ledger stores accepted versions. In Silver, two exclusions remain physically at the end and do not enter Gold. `audit_ingestion.versions_assigned_to_batch` records the total history of versions that entered by batch. To measure new inserts in a replay, use the writing metrics of that attempt.
+Bronze stores 8 of the 9 rows read in the first batch. The ledger stores accepted versions. In Silver, two delete tombstones remain physically present at the end and are excluded from Gold. `audit_ingestion.versions_assigned_to_batch` records the total history of versions assigned to each batch. To measure new inserts during a replay, use the write metrics for that attempt.
 
 ## Evidence package for review
 
-Save job/run, batch identifier, relevant Delta versions, quality summary, total acceptance, reason for any override and code version. Share aggregated metrics and avoid exporting outputs that include payloads, email, infrastructure IDs or internal paths. When reporting duration, separate waiting time, query execution and data volume.
+Retain the job/run ID, batch identifier, relevant Delta versions, quality summary, acceptance totals, any override justification, and code version. Share aggregated metrics and avoid exporting outputs that include payloads, email, infrastructure IDs or internal paths. When reporting duration, separate waiting time, query execution and data volume.
 
 ## Clean up after the exercises
 
-Stop lab pipeline, disable triggers and confirm the schema test used. For bundle resources, use `bundle summary` and review the plan before `bundle destroy`. In SQL, remove views before the tables that feed them. You can keep the data to resume exercises. Removing a managed volume affects your files. Treat this removal separately. If you rotated Auto Loader PySpark, stop the query before removing the `py_stream_<experiment>` table and the experiment folders. If the declarative track has been rotated, inspect the `pl_*` objects and remove the corresponding resources after recording the evidence. [Manage Volumes](https://docs.databricks.com/aws/en/volumes/utility-commands).
+Stop the lab pipeline, disable triggers, and confirm the test schema used. For bundle resources, use `bundle summary` and review the resources before `bundle destroy`. In SQL, remove views before the tables they reference. You can keep the data to resume the exercises. Removing a managed volume affects your files; treat this removal separately. If you ran the PySpark Auto Loader lab, stop the query before removing the `py_stream_<experiment>` table and experiment folders. If you ran the declarative path, inspect the `pl_*` objects and remove corresponding resources after recording evidence. [Manage Volumes](https://docs.databricks.com/aws/en/volumes/utility-commands).
 
 ```sql
 -- Adapt the name of the schema lab. Execute only after you record the evidence.
@@ -57,4 +57,4 @@ DROP TABLE IF EXISTS workspace.course_ingestion_ui.lab_cdf_ingestion;
 -- silver_orders, gold_revenue_daily, batch_control and audit_ingestion.
 ```
 
-[History Delta](https://docs.databricks.com/aws/en/tables/history) · [Selective Overwrite](https://docs.databricks.com/aws/en/delta/selective-overwrite) · [pipelines event log](https://docs.databricks.com/aws/en/ldp/monitor-event-logs).
+[Delta history](https://docs.databricks.com/aws/en/tables/history) · [Selective Overwrite](https://docs.databricks.com/aws/en/delta/selective-overwrite) · [Pipeline event log](https://docs.databricks.com/aws/en/ldp/monitor-event-logs).
