@@ -19,6 +19,10 @@ Hands-on courses for people who build, analyze, and maintain data products. Each
 2. Work in a separate practice environment. Check the destination before running cells that create or replace tables.
 3. Try the exercises before reading the solutions. Use the notebook's contents to revisit a specific technique later.
 
+## Keep a record of your work
+
+Each course includes a Markdown worksheet you can copy before opening Databricks. Use it to trace [a SQL result](databricks-sql/Field_notes.md), [a pipeline run](data-ingestion/Field_notes.md), [a financial close](data-modeling/Field_notes.md) or [a release decision](data-quality/Field_notes.md). The examples use synthetic data. Amounts marked **R$** refer to Brazilian reais, the currency of the source records.
+
 ## Contribute
 
 [Report a problem or suggest an improvement](https://github.com/marquesantero/DataCourses/issues/new/choose). To contribute a course, [share your idea](https://github.com/marquesantero/DataCourses/issues/new?template=new-course.yml) or follow the [submission guide](CONTRIBUTING.md#add-a-course). Read our [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).

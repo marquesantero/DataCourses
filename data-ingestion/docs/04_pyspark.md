@@ -1,8 +1,10 @@
 # Order ingestion with PySpark and SQL
 
+**First comparison** · Keep SQL and PySpark in separate schemas. Run `l001` in both, then check the file name, row hash and decision for each rejected record. The two pipelines can agree on revenue while disagreeing on what went into quarantine.
+
 This path uses the same files and course contract. Each batch is immutable. Bronze preserves raw text, Silver records a decision for each row, and the ledger retains one record image per order and sequence. Gold calculates revenue only for active, paid orders.
 
-## 1. First contact with DataFrames
+## 1. Read your first DataFrame
 
 Start with the next section to prepare the schema and load the files. In Silver, compare `20_silver_cdc_pyspark` with `20_silver_orders`. You can feed it from either PySpark Bronze or SQL Bronze as long as you use the same schema and batches.
 

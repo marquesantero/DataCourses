@@ -1,10 +1,12 @@
 # Track 2 | Declarative Automation Bundles
 
+**Before deploying** · Open a terminal in the folder containing `databricks.yml`. If you use VS Code, its integrated terminal works too. Verify the workspace, profile and target together. A successful deployment creates or updates resources. You still need to upload the files and start a run.
+
 To run Bronze and Silver with DataFrames, follow the companion guide to [ingestion with PySpark and SQL](04_pyspark.md).
 
 ## 1. Understanding the project
 
-DAB is also the acronym used for the previous name, Databricks Asset Bundles. The bundle synchronizes the code and defines the resources. Operational state resides in volumes, Delta tables, and pipeline checkpoints. Load the data explicitly after preparation. The bundle excludes `data/`, the main instructional notebook, and documentation from synchronization.
+You may see the older name, Databricks Asset Bundles, in existing projects. The bundle synchronizes the code and defines the resources. Operational state resides in volumes, Delta tables, and pipeline checkpoints. Load the data explicitly after preparation. The bundle excludes `data/`, the main instructional notebook, and documentation from synchronization.
 
 - `databricks.yml` defines the project and targets `dev` and `staging`.
 - `resources/jobs.yml` declares the preparation, ingestion, and parent jobs.

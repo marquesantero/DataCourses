@@ -1,5 +1,7 @@
 # Your first ingestion run
 
+**Choose your stopping point.** To work through a single session, finish `l001` and record the acceptance results. To practice recovery, process all three batches in order and replay `l002`. Save the batch ID and expected phase separately in your [run log](Field_notes.md).
+
 Read the [main notebook](Data_Ingestion_with_Databricks.ipynb) for the concepts. Then choose the [Workspace guide](docs/01_workspace.md) or the [bundle guide](docs/02_bundle.md) for the full pipeline. The [PySpark path](docs/04_pyspark.md) uses the same data and a separate schema.
 
 ## Prepare the lab

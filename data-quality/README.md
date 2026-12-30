@@ -4,6 +4,8 @@ The store recorded two payments of R$120 and R$80. The bank statement shows R$11
 
 You’ll investigate individual payments, decide when to warn or block a delivery, and calculate the **Data Quality Tax**. Compare the cost of letting defects through with the cost of investigating too many false alarms.
 
+[Field notes for 15 investigations](Field_notes.md) · Write down what Treasury needs to decide, the cutoff time and the evidence you would accept.
+
 **[Start with the SQL notebook](Data_Quality_in_Practice.ipynb)** · [Download the notebook](https://raw.githubusercontent.com/marquesantero/DataCourses/main/data-quality/Data_Quality_in_Practice.ipynb)
 
 ## First session
