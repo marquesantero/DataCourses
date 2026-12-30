@@ -2,6 +2,8 @@
 
 Sales reports R$450 in January orders. Finance reports R$310 in net cash flow for the same month. Both teams can be right. You’ll trace the R$140 difference from the dashboard to individual orders, payment captures, and refunds.
 
+[Field notes for 9 investigations](Field_notes.md) · Write one sentence that defines an order, a payment event and a delivery.
+
 **[Open the notebook](Data_Modeling_and_Metrics.ipynb)** · [Download the notebook](https://raw.githubusercontent.com/marquesantero/DataCourses/main/data-modeling/Data_Modeling_and_Metrics.ipynb)
 
 ## Who this is for

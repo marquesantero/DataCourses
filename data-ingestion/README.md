@@ -2,6 +2,8 @@
 
 A marketplace sends three batches of order events. Some rows are malformed, others are retries, and one order has two conflicting versions. Build a pipeline that can explain each decision and recover from a partial failure without counting revenue twice.
 
+[Field notes for 21 investigations](Field_notes.md) · Choose a separate schema for each implementation. Record the path and batch ID before uploading files.
+
 **[Open the main notebook](Data_Ingestion_with_Databricks.ipynb)** · [Download the notebook](https://raw.githubusercontent.com/marquesantero/DataCourses/main/data-ingestion/Data_Ingestion_with_Databricks.ipynb) · [Start the hands-on labs](START_HERE.md)
 
 ## What you need

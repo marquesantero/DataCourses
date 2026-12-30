@@ -1,8 +1,16 @@
 # Order pipeline operations and recovery
 
+**Start with the first failed task.** If Silver stopped, preserve the run details and check whether it already wrote decisions. Fix the cause, then retry with the same immutable input. A new job run may have a different ID even though the batch is unchanged. Use the [run log](../Field_notes.md) to compare attempts.
+
 ## Execution contracts
 
-In production, the producer seals a batch with a manifest and publishes immutable paths. In this course, the supplied manifest verifies sample file bytes; the lab fingerprint computes a signature from filename and row-hash pairs observed by Bronze. `batch_id` identifies a unit of file replay. `run_id` identifies an attempt or run. `order_id + seq_no` is the business identity of a version. In the lab, the operator verifies completion of the upload before the first run, and the fingerprint prevents subsequent changes. In production, validate the initial fingerprint against a signed or versioned manifest and allow only one writer per schema. Mutual exclusion must cover all jobs writing to the same destination. Job-level concurrency settings do not coordinate external writers.
+The producer closes a batch by publishing its manifest and leaving the files unchanged. The local manifest verifies the supplied files byte for byte. Bronze computes a separate fingerprint from the paths and line hashes it actually reads.
+
+- `batch_id` tells you which input to replay.
+- `run_id` identifies a job run. For a repair, also record the task attempt.
+- `(order_id, seq_no)` identifies an order version across batches.
+
+In the lab, the operator verifies completion of the upload before the first run, and the fingerprint prevents subsequent changes. In production, validate the initial fingerprint against a signed or versioned manifest and allow only one writer per schema. Mutual exclusion must cover all jobs writing to the same destination. Job-level concurrency settings do not coordinate external writers.
 
 Loss of compute during Bronze, Silver, or Gold can leave earlier steps committed. A single-table Delta transaction does not cover the whole DAG. The steps resume from persistent keys. In the project, replaying a batch reuses its fingerprint and recorded decisions. Gold rebuilds its snapshot after verifying that accepted decisions exist in the ledger and that current state matches the latest registered version for each order.
 

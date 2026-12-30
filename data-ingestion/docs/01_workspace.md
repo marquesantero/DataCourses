@@ -1,5 +1,7 @@
 # Track 1 | Workspace, SQL notebooks and Lakeflow Jobs
 
+**First run** · Work through `l001` manually before creating a job. Keep the [run log](../Field_notes.md) open. Once you can trace the nine input lines to eight Bronze rows, let the job pass the same parameters for you. If you rerun that batch, expect the stored counts to stay the same.
+
 To run Bronze and Silver with DataFrames, follow the companion guide to [ingestion with PySpark and SQL](04_pyspark.md).
 
 ## 1. Import and prepare

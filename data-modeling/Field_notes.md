@@ -1,0 +1,89 @@
+# Modeling decisions and financial close
+
+[Open the notebook](Data_Modeling_and_Metrics.ipynb) · [Setup and prerequisites](README.md)
+
+Copy these notes into your own file. For each case, write down what you expect **before** running the query. Keep the row or calculation that changed your mind. A teammate should be able to repeat your check without access to your session.
+
+## First session
+
+Write one sentence that defines an order, a payment event and a delivery.
+
+## Investigation log
+
+### 00 · Did the processor charge customers 19 times?
+
+A colleague wants to use the row count as a payment count. Count deliveries, distinct pairs of event ID and version, then event IDs alone. Which count would survive a retry?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 01 · Which orders belong in January?
+
+Sales wants to keep pending orders in the forecast. Operations wants only confirmed orders. Hold the date range fixed and change just the status filter. How much of the gap can you trace to a single order?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 02 · Where did customer 1 live on February 1?
+
+A customer moves on the first of the month. Compare a join that includes both end dates with one that treats the end as the first day the old address no longer applies.
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 03 · Which installment paid for which item?
+
+Order 1002 has two items and two captures. Pair each item with each capture, as a join on order ID alone would do. Can matching totals prove that the pairs are correct?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 04 · Did customers spend less after the revision?
+
+Compare the two February cutoffs. Predict which average will change if Finance posts a refund against a sale from another month.
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 05 · Can Finance refund another cent?
+
+Two alternative requests arrive against C01. Test each against the same balance at review. What goes wrong if you use the total for order 1001 as the limit?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 06 · What did Finance see on March 4?
+
+Rebuild the February figure available at the end of March 4. Pick the latest approved edition visible by then before you join its detail. Would querying today’s latest view answer the question?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 07 · Why does one dashboard card show three totals?
+
+You need one number for January and February together. Try adding every edition, only approved editions, then only the current approved edition for each month.
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+### 08 · Can someone reproduce your February figures?
+
+Give a teammate just the month and edition. Ask them to compare transaction counts with event counts and rebuild cash flow from the published detail. What changed between editions?
+
+- My prediction and the assumption behind it …
+- The key, filter or calculation I checked …
+- My decision and one thing I still need to verify …
+
+## Hand off your work
+
+Show Sales and Finance how to move from order value to cash flow. Include the reporting month, cutoff, edition and the event behind the revision. Explain which checks would stop a new edition from being published.
+
+**Peer review.** Ask someone to change one input, predict which result should change, and repeat your check. Record what stayed the same and why. Keep a short list of any steps you could only design on your compute.

@@ -2,6 +2,8 @@
 
 Two orders are worth 200 in total. After a join to the line items, the report says 320. Where did the extra 120 come from? You’ll trace the error, fix the query, and apply the same reasoning to incremental updates, late events, and reports built on Delta tables.
 
+[Field notes for 16 investigations](Field_notes.md) · Choose a report and write down what one row represents before joining any tables.
+
 **[Open the notebook](Advanced_Databricks_SQL.ipynb)** · [Download the notebook](https://raw.githubusercontent.com/marquesantero/DataCourses/main/databricks-sql/Advanced_Databricks_SQL.ipynb)
 
 ## Who this is for
